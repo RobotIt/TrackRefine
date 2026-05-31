@@ -1,4 +1,4 @@
-# v2-mots-tracker-refactor
+# TrackRefine
 
 A refactored YOLO-Seg + memory-enhanced MOTS tracker.
 
@@ -6,35 +6,36 @@ The original single-file tracker has been split into a small Python package so i
 
 ## Features
 
-- YOLO segmentation detector wrapper
-- Mask boundary refinement with fast GrabCut
-- ROI + mask + ReID feature extraction
-- Short/long-term memory bank with EMA prototypes
-- Three-stage matching:
+* YOLO segmentation detector wrapper
+* Mask boundary refinement with fast GrabCut
+* ROI + mask + ReID feature extraction
+* Short/long-term memory bank with EMA prototypes
+* Three-stage matching:
+
   1. high-IoU geometry matching
   2. appearance + shape + memory matching
   3. lost-track rescue matching
-- Kalman filter motion prediction
-- camera motion compensation
-- occlusion state estimation
-- trajectory interpolation and stitching
-- MOTS-style `results.txt` export
-- visualization frame output
+* Kalman filter motion prediction
+* camera motion compensation
+* occlusion state estimation
+* trajectory interpolation and stitching
+* MOTS-style `results.txt` export
+* visualization frame output
 
 ## Project layout
 
 ```text
-v2-mots_tracker_refactor/
+v2-mots\_tracker\_refactor/
 ├── main.py
 ├── requirements.txt
 ├── README.md
-└── mots_tracker/
+└── mots\_tracker/
     ├── builder.py
     ├── config.py
     ├── runner.py
     ├── tracker.py
     ├── detectors/
-    │   └── yolo_seg.py
+    │   └── yolo\_seg.py
     ├── features/
     │   ├── encoders.py
     │   └── extractor.py
@@ -64,7 +65,7 @@ v2-mots_tracker_refactor/
 
 ```bash
 git clone <your-repo-url>
-cd v2-mots_tracker_refactor
+cd v2-mots\_tracker\_refactor
 
 python -m venv .venv
 source .venv/bin/activate
@@ -75,13 +76,13 @@ pip install -r requirements.txt
 If you use the custom ReID extractor from your current environment, keep this path available:
 
 ```text
-./torchreid_add/reid_extractor.py
+./torchreid\_add/reid\_extractor.py
 ```
 
 The default OSNet weight path in the config is:
 
 ```text
-/home/robotit/.torchreid/cache/osnet_x1_0.pth
+/home/robotit/.torchreid/cache/osnet\_x1\_0.pth
 ```
 
 You can change it with `--reid-weights`.
@@ -93,10 +94,10 @@ You can change it with `--reid-weights`.
 The input folder should contain image frames directly:
 
 ```bash
-python main.py \
-  --frames /path/to/sequence/img1 \
-  --output runs/seq001 \
-  --weights yolo11x-seg.pt \
+python main.py \\
+  --frames /path/to/sequence/img1 \\
+  --output runs/seq001 \\
+  --weights yolo11x-seg.pt \\
   --device cuda
 ```
 
@@ -116,10 +117,10 @@ The expected structure is:
 Run:
 
 ```bash
-python main.py \
-  --sequences /path/to/sequences \
-  --output runs/all_sequences \
-  --weights yolo11x-seg.pt \
+python main.py \\
+  --sequences /path/to/sequences \\
+  --output runs/all\_sequences \\
+  --weights yolo11x-seg.pt \\
   --device cuda
 ```
 
@@ -128,51 +129,51 @@ python main.py \
 For each sequence output directory:
 
 ```text
-output_dir/
-├── frame_0000.png
-├── frame_0001.png
+output\_dir/
+├── frame\_0000.png
+├── frame\_0001.png
 ├── ...
-├── results_memory_rle.json
+├── results\_memory\_rle.json
 └── results.txt
 ```
 
 `results.txt` uses MOTS-style lines:
 
 ```text
-frame object_id class_id height width rle_counts
+frame object\_id class\_id height width rle\_counts
 ```
 
 This code currently writes:
 
 ```python
-class_id = 2
-object_id = class_id * 1000 + track_id
+class\_id = 2
+object\_id = class\_id \* 1000 + track\_id
 ```
 
-Change this in `mots_tracker/io/mots.py` if your benchmark expects a different class id.
+Change this in `mots\_tracker/io/mots.py` if your benchmark expects a different class id.
 
 ## Important configuration
 
-Most tuning parameters live in `mots_tracker/config.py`.
+Most tuning parameters live in `mots\_tracker/config.py`.
 
 Common values to tune:
 
 ```python
-det_thresh = 0.15
-new_track_thresh = 0.30
-tentative_confirm_thresh = 0.40
-max_lost_frames = 20
-max_tentative_age = 2
-interpolate_max_gap = 15
-stitch_max_time_gap = 40
-stitch_dist_thresh = 150
+det\_thresh = 0.15
+new\_track\_thresh = 0.30
+tentative\_confirm\_thresh = 0.40
+max\_lost\_frames = 20
+max\_tentative\_age = 2
+interpolate\_max\_gap = 15
+stitch\_max\_time\_gap = 40
+stitch\_dist\_thresh = 150
 ```
 
 For sequence `0007`, the original script used a larger YOLO image size:
 
 ```python
-imgsz_special = {"0007": 1280}
-default_imgsz = 640
+imgsz\_special = {"0007": 1280}
+default\_imgsz = 640
 ```
 
 ## Notes before publishing
@@ -181,8 +182,9 @@ default_imgsz = 640
 2. Keep large files in Git LFS or document download steps.
 3. Add your benchmark-specific evaluation instructions.
 4. Add a license if this repository will be public.
-5. If `torchreid_add` is private/custom, document how to install it or vendor only the necessary wrapper.
+5. If `torchreid\_add` is private/custom, document how to install it or vendor only the necessary wrapper.
 
 ## Known implementation note
 
-The original single-file code called `refine_mask_boundaries(warped.astype(bool))` during optical-flow interpolation, but the function requires `mask, box, image`. In this refactor, interpolation only applies GrabCut refinement when a frame image and bounding box are available; otherwise it falls back to a lightweight morphology cleanup.
+The original single-file code called `refine\_mask\_boundaries(warped.astype(bool))` during optical-flow interpolation, but the function requires `mask, box, image`. In this refactor, interpolation only applies GrabCut refinement when a frame image and bounding box are available; otherwise it falls back to a lightweight morphology cleanup.
+
