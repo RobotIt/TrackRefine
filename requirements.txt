@@ -1,8 +1,8 @@
 numpy
 opencv-python
-scipy
-torch
-torchvision
 ultralytics
+scipy
 pycocotools
 tqdm
+torch
+torchvision
