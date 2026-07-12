@@ -1,10 +1,4 @@
-# Seg2Track modular project
-
-This directory is a folder-based refactor of the supplied 1,718-line Python
-script. Algorithm bodies, thresholds, default arguments, processing order,
-output field construction, and CLI behavior are retained.
-
-Original source SHA-256: `53a67c35a55ff3e74818af8c921d5a75d5f9bf55bca665fedd04e7d284d74ad6`
+TrackRefine
 
 ## Directory structure
 
